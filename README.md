@@ -1,0 +1,71 @@
+# GDSTherm
+
+**GDSTherm** 是一款面向集成电路（IC）后端互连的桌面级 **GDSII/OASIS → 三维 BEOL 几何重建与三维稳态温度场有限元（FEM）仿真**软件，提供 Windows 与 Linux 免安装绿色便携版，开箱即用。
+
+> **立即下载最新版本 (`v2.0.0`)**：  
+> 👉 **[前往 Releases 页面下载 `GDSTherm-Windows-x64.zip` (`GDSTherm.exe`) / `GDSTherm-Linux-x64.zip`](https://github.com/XavierLin19/GDSTherm/releases/latest)**  
+> 📖 **[完整用户使用手册 (USER_MANUAL.md)](docs/USER_MANUAL.md)**
+
+---
+
+## 核心特性
+
+### 1. 二维版图到仿真级三维 BEOL 几何重建
+- **内置 5 套主流工艺库与命名示例版图**：`SkyWater SKY130 (130nm)`、`FreePDK45 (45nm)`、`IHP SG13G2 (130nm BiCMOS RF)`、`ASAP7 (7nm FinFET)`、`ASAP5 (5nm GAA/EUV)`；
+- **自定义 PDK 接入**：支持直接导入 `stackup.yaml`，或自动解析外部工艺文件（`.ict` / `.lef` / `.tlef` / `.tech` + 可选 `.lyp` / `.map`）；
+- **高保真工艺建模**：支持正交拉伸、工艺感知（梯形倾斜通孔 + 大马士革 `Cu` 核 / `TaN` 阻挡层双壳）、局部高速 ROI 裁剪、以及**自动贴合最高激活金属层高度**的层间介质腔体；
+- **多格式无损导出**：
+  - **STL**：严格 2-流形水密网格（0 开放边、0 非流形边），可直接导入 **COMSOL Multiphysics** 形成完整实体对象与联合体求解域；
+  - **STEP (B-Rep)**：精确解析实体装配体（含分层挖空介质腔体），适配 **COMSOL / Ansys HFSS / Q3D**；
+  - **GLB (PBR)**、**Gmsh (`.msh`)** 与 **VTK (`.vtu`)**；
+- **360° 无死角三维交互视口**：无万向锁自由旋转、Z 轴缩放/爆炸/剖切与逐层显隐，并内置定量体积守恒、水密流形与 2D/3D 电气网表等价性验证。
+
+![四套主流工艺库三维 BEOL 互连几何复原](assets/gdstherm_4pdk_beol.png)
+
+---
+
+### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.0.0`)
+- **内置电介质材料库（下拉即选）**：支持 `SiO2 (1.38)`、`FSG (1.15)`、`Dense SiCOH / OSG (0.45)`、`Porous SiCOH (0.25)`、`Ultra-Low-k / Porous OSG (0.15)`、`Si3N4 (18.0)` 及自定义热导率；
+- **金属纳米线尺寸效应热导率自动赋值**：内置 **`Cu`、`Ru`、`W`、`Co`、`Mo`** 五种常用互连金属在 `AR = 1` 与 `AR = 2` 下的三参数尺寸效应拟合模型：
+  $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
+  自动从版图各层几何提取特征线宽 $L$（`nm`）与深宽比 $\text{AR} = H / L$，自动为每层金属走线与通孔赋值，并支持按单层独立切换金属类型；
+- **灵活边界条件**：底面介质（`Zmin`）与顶面介质（`Zmax`）各自独立支持 **热流密度（Neumann，`W/cm²` / `W/m²`）** 或 **定温（Dirichlet，`K` / `°C`）**，侧面默认绝热，内部金属/通孔/介质共形界面严格满足温度与热流连续；
+- **三维 Jet 色卡温度场可视化**：支持完整三维（含半透明介质透视）、仅金属+通孔、以及 **X / Y / Z 实时平面剖切截面**，并同步导出 ParaView 兼容的 `beol_thermal_result.vtu` 与定量热阻/等效热导率报告 `thermal_summary.json`。
+
+![GDSTherm 三维温度场 FEM 仿真界面与 Jet 云图](assets/gdstherm_thermal_jet.png)
+
+| 仅金属与通孔三维温度场 (Jet) | Y 方向实时剖切内部温度分布 (Jet) |
+| :---: | :---: |
+| ![金属与通孔温度分布](assets/gdstherm_thermal_conductors.png) | ![Y 剖切截面温度分布](assets/gdstherm_thermal_slice.png) |
+
+---
+
+## 典型工艺实测热仿真基准（底面 `100 W/cm²` 热流，顶面 `300 K` 定温）
+
+| PDK 示例 | 电介质 ($\kappa$) | 金属 | 底层特征线宽 → $\kappa$ (`W/m·K`) | 四面体网格数 | 最高温升 $\Delta T$ | 等效 $\kappa_{\text{eff},z}$ (`W/m·K`) | 能量守恒误差 |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **SKY130** (130nm) | `SiO2` (`1.38`) | `Cu` | `li1`: `1200 nm` → `384.60` | `28,236` | `3.070 K` | `2.4798` | `9.83e-10%` |
+| **FreePDK45** (45nm) | `Dense_SiCOH` (`0.45`) | `Cu` | `contact`: `70 nm` → `241.49` | `247,488` | `9.627 K` | `1.4348` | `8.45e-08%` |
+| **ASAP7** (7nm) | `Porous_SiCOH` (`0.25`) | `Ru` | `LISD`: `22 nm` → `76.83` | `169,428` | `1.923 K` | `0.3114` | `4.05e-09%` |
+| **ASAP5** (5nm) | `ULK_OSG` (`0.15`) | `Cu` | `SDT`: `14 nm` → `88.96` | `586,176` | `2.571 K` | `0.2388` | `1.28e-08%` |
+
+---
+
+## 快速开始（免安装）
+
+### Windows 64 位
+1. 在 **[Releases 页面](https://github.com/XavierLin19/GDSTherm/releases/latest)** 下载 **`GDSTherm-Windows-x64.zip`**；
+2. 完整解压到不含中文或空格的路径（例如 `D:\Tools\GDSTherm\`）；
+3. 双击 **`GDSTherm.exe`** 启动图形界面，或在终端运行 **`gdstherm-cli.exe --help`** 进行命令行批处理。
+
+### Linux 64 位
+1. 下载 **`GDSTherm-Linux-x64.zip`** 并解压；
+2. 运行 `./GDSTherm` 启动桌面工作台，或 `./gdstherm-cli --help` 调用命令行工具。
+
+详细图文操作步骤、自定义 PDK 接入与 COMSOL/Ansys/ParaView 导入指南请参阅 **[用户使用手册 (docs/USER_MANUAL.md)](docs/USER_MANUAL.md)**。
+
+---
+
+## 许可说明
+
+本仓库仅提供 **GDSTherm** 的预编译可执行程序与使用文档。用户可免费下载并使用预编译二进制文件进行科研、教学与工程评估；软件源代码保留所有权利，详见 [LICENSE](LICENSE)。

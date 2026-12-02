@@ -1,0 +1,22 @@
+GDSTherm Binary Distribution License
+Copyright (c) 2026 XavierLin19. All rights reserved.
+
+1. Grant of License
+   You are granted a non-exclusive, royalty-free license to download, install,
+   and run the precompiled GDSTherm executable binaries distributed via this
+   repository for academic research, educational use, and internal engineering
+   evaluation.
+
+2. Restrictions
+   - The source code of GDSTherm is proprietary and confidential; no rights to
+     the source code are granted.
+   - You may not reverse engineer, decompile, disassemble, or attempt to derive
+     the source code of the distributed binaries, except to the extent permitted
+     by applicable law.
+   - You may not redistribute, resell, or bundle GDSTherm binaries as part of a
+     commercial product without prior written permission from the copyright holder.
+
+3. Disclaimer of Warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
