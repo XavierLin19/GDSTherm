@@ -1,10 +1,44 @@
+<div align="center">
+
 # GDSTherm
 
-**GDSTherm** 是一款面向集成电路（IC）后端互连的桌面级 **GDSII/OASIS → 三维 BEOL 几何重建与三维稳态温度场有限元（FEM）仿真**软件，提供 Windows 与 Linux 免安装绿色便携版，开箱即用。
+**集成电路 GDSII/OASIS → 三维 BEOL 几何重建与三维稳态温度场 FEM 仿真桌面软件**
 
-> **立即下载最新版本 (`v2.0.0`)**：  
-> 👉 **[前往 Releases 页面下载 `GDSTherm-Windows-x64.zip` (`GDSTherm.exe`) / `GDSTherm-Linux-x64.zip`](https://github.com/XavierLin19/GDSTherm/releases/latest)**  
-> 📖 **[完整用户使用手册 (USER_MANUAL.md)](docs/USER_MANUAL.md)**
+<p>
+  <a href="README.md">
+    <img src="https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-2563EB?style=for-the-badge" alt="简体中文" />
+  </a>
+  <a href="README_EN.md">
+    <img src="https://img.shields.io/badge/Language-English-64748B?style=for-the-badge" alt="English" />
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
+    <img src="https://img.shields.io/github/v/release/XavierLin19/GDSTherm?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=16A34A&style=flat-square" alt="Latest Release" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20Linux%20x64-0EA5E9?style=flat-square" alt="Platform" />
+  <a href="docs/USER_MANUAL.md">
+    <img src="https://img.shields.io/badge/Docs-%E7%94%A8%E6%88%B7%E4%BD%BF%E7%94%A8%E6%89%8B%E5%86%8C-F59E0B?style=flat-square" alt="User Manual" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-Binary%20Distribution-475569?style=flat-square" alt="License" />
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.0.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+  </a>
+</p>
+
+</div>
+
+---
+
+**GDSTherm** 是一款面向集成电路（IC）后道互连（BEOL）的桌面级 **三维几何复原与热仿真** 软件，提供 Windows 与 Linux 免安装绿色便携版，开箱即用。
+
+> 📖 **完整图文教程**：[用户使用手册 (docs/USER_MANUAL.md)](docs/USER_MANUAL.md)
 
 ---
 
@@ -13,7 +47,7 @@
 ### 1. 二维版图到仿真级三维 BEOL 几何重建
 - **内置 5 套主流工艺库与命名示例版图**：`SkyWater SKY130 (130nm)`、`FreePDK45 (45nm)`、`IHP SG13G2 (130nm BiCMOS RF)`、`ASAP7 (7nm FinFET)`、`ASAP5 (5nm GAA/EUV)`；
 - **自定义 PDK 接入**：支持直接导入 `stackup.yaml`，或自动解析外部工艺文件（`.ict` / `.lef` / `.tlef` / `.tech` + 可选 `.lyp` / `.map`）；
-- **高保真工艺建模**：支持正交拉伸、工艺感知（梯形倾斜通孔 + 大马士革 `Cu` 核 / `TaN` 阻挡层双壳）、局部高速 ROI 裁剪、以及**自动贴合最高激活金属层高度**的层间介质腔体；
+- **高保真工艺建模**：支持正交拉伸、工艺感知（梯形倾斜通孔 + 大马士革 `Cu` 核 / `TaN` 阻挡层双壳）、局部高速 ROI 裁剪，以及**自动贴合最高激活金属层高度**的层间介质腔体；
 - **多格式无损导出**：
   - **STL**：严格 2-流形水密网格（0 开放边、0 非流形边），可直接导入 **COMSOL Multiphysics** 形成完整实体对象与联合体求解域；
   - **STEP (B-Rep)**：精确解析实体装配体（含分层挖空介质腔体），适配 **COMSOL / Ansys HFSS / Q3D**；
@@ -62,7 +96,7 @@
 1. 下载 **`GDSTherm-Linux-x64.zip`** 并解压；
 2. 运行 `./GDSTherm` 启动桌面工作台，或 `./gdstherm-cli --help` 调用命令行工具。
 
-详细图文操作步骤、自定义 PDK 接入与 COMSOL/Ansys/ParaView 导入指南请参阅 **[用户使用手册 (docs/USER_MANUAL.md)](docs/USER_MANUAL.md)**。
+详细图文操作步骤、自定义 PDK 接入与 COMSOL / Ansys / ParaView 导入指南请参阅 **[用户使用手册 (docs/USER_MANUAL.md)](docs/USER_MANUAL.md)**。
 
 ---
 
