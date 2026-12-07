@@ -98,6 +98,16 @@
 
 ---
 
+## Citation
+
+If you use **GDSTherm** in any **academic activities** (including journal publications, theses, technical reports, or conference presentations), please cite the following three articles:
+
+1. *International Journal of Thermal Sciences* (Elsevier, 2026) — https://linkinghub.elsevier.com/retrieve/pii/S1290072926004916
+2. Yonglin Xia, Xinyu Zhang, Ao Wang, Yufei Sheng, Han Xie, and Hua Bao, *"Critical factors influencing electron and phonon thermal conductivity in metallic materials using first-principles calculations,"* *Journal of Physics: Condensed Matter*, 37(5), 055701 (2025). https://doi.org/10.1088/1361-648X/ad8f82
+3. Ao Wang and Hua Bao, *"Size-dependent thermal transport properties of advanced metallic nanowire interconnects,"* *Applied Physics Letters*, 124(21), 212202 (2024). https://doi.org/10.1063/5.0206103
+
+---
+
 ## License
 
 This repository distributes precompiled **GDSTherm** executable binaries and documentation for free academic research, educational use, and internal engineering evaluation. All source code rights are reserved; see [LICENSE](LICENSE) for full terms.
