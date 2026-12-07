@@ -100,6 +100,16 @@
 
 ---
 
+## 学术引用
+
+如果您在学术论文、学位论文、科研报告或学术会议等**学术相关活动**中使用了 **GDSTherm**，请引用以下三篇文献：
+
+1. *International Journal of Thermal Sciences* (Elsevier, 2026) — https://linkinghub.elsevier.com/retrieve/pii/S1290072926004916
+2. Yonglin Xia, Xinyu Zhang, Ao Wang, Yufei Sheng, Han Xie, and Hua Bao, *"Critical factors influencing electron and phonon thermal conductivity in metallic materials using first-principles calculations,"* *Journal of Physics: Condensed Matter*, 37(5), 055701 (2025). https://doi.org/10.1088/1361-648X/ad8f82
+3. Ao Wang and Hua Bao, *"Size-dependent thermal transport properties of advanced metallic nanowire interconnects,"* *Applied Physics Letters*, 124(21), 212202 (2024). https://doi.org/10.1063/5.0206103
+
+---
+
 ## 许可说明
 
 本仓库仅提供 **GDSTherm** 的预编译可执行程序与使用文档。用户可免费下载并使用预编译二进制文件进行科研、教学与工程评估；软件源代码保留所有权利，详见 [LICENSE](LICENSE)。
