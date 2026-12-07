@@ -1,8 +1,8 @@
 # GDSTherm 用户使用手册
 
-> **版本**：`v2.1.0`  
+> **版本**：`v2.1.1`  
 > **适用对象**：集成电路版图工程师、热-电多物理场仿真工程师、封装/互连研究人员及微电子专业学生  
-> **核心功能**：将二维 **GDSII (`.gds`) / OASIS (`.oas`)** 版图一键重建为**水密三维 BEOL（后道互连）几何模型**，并内置**三维稳态温度场有限元（FEM）求解器**（含金属纳米线尺寸效应热导率拟合模型、金属/电介质界面热阻 ITR 建模、Low-k 电介质库与 **Jet 色卡**三维温度场可视化）。
+> **核心功能**：将二维 **GDSII (`.gds`) / OASIS (`.oas`)** 版图一键重建为**水密三维 BEOL（后道互连）几何模型**，并内置**三维稳态温度场有限元（FEM）求解器**（含 PDK 原生金属解析、金属纳米线尺寸效应热导率拟合模型、金属/电介质界面热阻 ITR 建模、Low-k 电介质库与 **Jet 色卡**三维温度场可视化）。
 
 ---
 
@@ -31,7 +31,7 @@ flowchart LR
     B["2. 选择版图来源\n(内置命名示例 或 本地 GDS/OAS)"] --> C
     C --> D["三维几何导出\n(.stl / .glb / .step / .msh / .vtu)"]
     C --> E["定量几何与网表验证\n(体积 / 水密 / 2D-3D 网表一致)"]
-    C --> F["内置 3D 温度场 FEM 求解\n(Cu/Ru/W/Co/Mo 尺寸效应 + Low-k)"]
+    C --> F["内置 3D 温度场 FEM 求解\n(PDK原生 / Cu/Ru/W/Co/Mo 尺寸效应 + Low-k)"]
     F --> G["Jet 色卡三维温度分布\n(360°交互 / XYZ剖切 / ParaView .vtu)"]
 ```
 
@@ -41,10 +41,10 @@ flowchart LR
 
 | GUI 工艺库下拉选项 | 工艺节点 | 内置示例版图文件名 | 金属层数与典型材料 |
 | :--- | :--- | :--- | :--- |
-| `SkyWater SKY130 (130nm 6M)` | 130nm CMOS | `sky130_6m_serpentine_via_chain.gds` | `li1` (TiN) + `met1`–`met5` (Al) + W 通孔 |
-| `FreePDK45 / Nangate45 (45nm 10M)` | 45nm CMOS | `freepdk45_10m_pdn_signal_staircase.gds` | `contact` (W) + `metal1`–`metal10` (Cu/TaN) |
-| `IHP SG13G2 (130nm BiCMOS RF 7M)` | 130nm BiCMOS | `ihp_sg13g2_rf_octagonal_inductor.gds` | `Metal1`–`Metal5` + 超厚射频 `TopMetal1/2` (Al) |
-| `ASAP7 (7nm FinFET Cu/TaN 9M)` | 7nm FinFET | `asap7_7nm_finfet_m1_m5_tile.gds` | `LIG/LISD` (Co) + `M1`–`M9` (1D EUV SAV Cu/TaN) |
+| `SkyWater SKY130 (130nm 6M)` | 130nm CMOS | `sky130_spm_32b_multiplier.gds` | `li1` (TiN) + `met1`–`met5` (Al) + W 通孔 |
+| `FreePDK45 / Nangate45 (45nm 10M)` | 45nm CMOS | `freepdk45_rca4_registered_adder.gds` | `contact` (W) + `metal1`–`metal10` (Cu/TaN) |
+| `IHP SG13G2 (130nm BiCMOS RF 7M)` | 130nm BiCMOS | `ihp_sg13g2_rf_octagonal_inductor.gds` | `Metal1`–`Metal5` + 超厚射频 `TopMetal1/2` (AlCu) |
+| `ASAP7 (7nm FinFET Cu/TaN 9M)` | 7nm FinFET | `asap7_7nm_clock_gated_dff_pipeline.gds` | `LIG/LISD/V0` (Co) + `M1`–`M9` (1D EUV SAV Cu/TaN) |
 | `ASAP5 (5nm GAA/EUV Cu/TaN 12M)` | 5nm GAA/EUV | `asap5_5nm_6t_sram_4x4_array.gds` | `SDT/COSD/COG` (Co) + `M1`–`M12` (5nm 1D 等宽 + SAV) |
 | `其他 / 自定义工艺库...` | 任意工艺节点 | 导入用户本地 `.gds` / `.oas` | 支持 `stackup.yaml` 或自动解析 `.ict / .lef / .tech` |
 
@@ -127,13 +127,13 @@ flowchart LR
    - `自定义电介质 (Custom)`：手动输入任意 $\kappa$ 值
    - *切换 PDK 时会自动推荐对应节点的典型 Low-k 电介质。*
 
-2. **金属互连与通孔尺寸效应自动赋值（支持 `Cu`、`Ru`、`W`、`Co`、`Mo`）**：
-   - 软件自动从版图每层几何提取特征线宽 $L$（`nm`）与层厚 $H$（`nm`），计算深宽比 $\text{AR} = H / L$，并按三参数渐近尺寸效应拟合公式自动计算各层有效热导率：
+2. **金属互连与通孔尺寸效应自动赋值（默认按 PDK 各层原生材料，支持 `Cu`/`Ru`/`W`/`Co`/`Mo` 全局或单层覆盖）**：
+   - 默认模式为 **`按工艺库各层默认 (PDK Stackup)`**：自动读取各层工艺堆叠中定义的原生金属（例如 SKY130 的 `li1=TiN`、`met1–met5=Al`、`via=W`，ASAP5/7 的 `SDT/LISD/V0=Co`、`M1–M12=Cu`）。若某层金属属于 `Cu / Ru / W / Co / Mo`，软件自动提取特征线宽 $L$（`nm`）与层厚 $H$（`nm`）并按三参数渐近尺寸效应拟合公式计算有效热导率；其余工艺材料（如 `TiN`、`Al`、`AlCu`）则保留 PDK 原生热导率：
      $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
    - 内置全部 5 种金属在 `AR = 1` 与 `AR = 2` 下的 10 组高精度拟合参数，支持：
      - **`自动 (按 H/L 线性插值 AR1/AR2)`**（推荐）
      - **`强制 AR = 1`** / **`强制 AR = 2`**
-   - 支持在预览表中**按单层独立切换金属类型**（例如先进节点底层 `M1–M3/Via` 设为 `Ru/Co/Mo/W`，上层设为 `Cu`）。
+   - 支持切换为全局覆盖（全部导体层设为 `Cu/Ru/W/Co/Mo`），亦可在预览表中**按单层独立切换金属类型**（例如先进节点底层 `M1–M3/Via` 设为 `Ru/Co/Mo/W`，上层设为 `Cu`）。
 
 ### 4.2 金属–电介质界面热阻（ITR）开关与自定义（`v2.1.0` 新增）
 - **界面热阻总开关**：在 **`3. 界面热阻设置 (Metal/Dielectric ITR)`** 中勾选 **`考虑金属/电介质界面热阻 (自动识别接触面)`**（默认关闭，以保持与理想连续界面结果兼容）。
@@ -151,6 +151,7 @@ flowchart LR
 - **自定义与单层覆写**：
   - 支持切换为 **`全局统一自定义值`**（提供 `×10⁻⁸ / ×10⁻⁹ / ×10⁻⁷ m²K/W` 与 `mm²·K/W` 单位换算）；
   - 支持在上方各层预览表的 **`ITR(e-8)`** 列**双击修改任意单层数值**（设为 `0` 表示该层等效理想连续，清空恢复默认）；
+  - 若某层采用 PDK 原生非拟合材料（如 `TiN`、`Al`、`AlCu`），在「按金属材料预设」模式下将安全默认按 `0`（理想连续）处理，可随时通过全局自定义或双击该行 `ITR(e-8)` 列单独赋予界面热阻；
   - 若当前选择了 `SiO2` 以外的 Low-k 电介质，「按金属材料预设」仍使用对应金属的 `Metal/SiO2` 数值作为参考初值，可随时自定义覆写。
 - **界面温跃诊断与可视化**：开启后将在结果摘要中输出自动识别的接触面片数、总接触面积（$\mu\text{m}^2$）、分裂双节点数以及**平均 / 最大界面温跃 $\Delta T_{\text{int}}$**；在 X/Y/Z 剖切截面与 ParaView `.vtu` 中均可直观观察跨界面的温度跳变。
 
@@ -161,6 +162,7 @@ flowchart LR
 
 ### 4.4 三维 Jet 色卡温度分布查看与结果导出
 1. 选择网格精度（`快速 / 标准 / 精细`），点击 **`▶ 运行三维温度场 FEM 求解 (Jet 云图)`**；
+   > **大版图热仿真提示**：当未启用 ROI 裁剪且版图包含超过 `1,200` 个多边形（例如 SKY130 `spm` 全芯片 32 位乘法器）时，软件会自动提示是否裁取中心 `15 × 15 µm` 热点 ROI 进行秒级热仿真，您也可以在左侧步骤 3 手动勾选 ROI 指定任意感兴趣区域。
 2. 求解完成后，在右侧 3D 视口中以标准 **Jet 色卡 + 色标尺** 展示三维温度分布，支持：
    - **`完整三维 (含介质)`** + **`半透介质`** 开关（透视内部热金属通道）；
    - **`仅金属+通孔`**（隐藏介质，单独查看各层互连与通孔温度分布）；
@@ -192,7 +194,7 @@ gdstherm-cli.exe thermal \
   --gds my_sram.gds \
   --stackup _internal/configs/pdks/asap5_beol_stackup.yaml \
   --dielectric ULK_OSG \
-  --metal Ru \
+  --metal auto \
   --ar-mode auto \
   --itr \
   --layer-itr "M1=4.2e-8,V1=5.11e-8" \
@@ -202,6 +204,8 @@ gdstherm-cli.exe thermal \
   --output out/asap5_thermal_itr
 ```
 > 若需对全部金属/通孔统一指定自定义界面热阻，可使用 `--itr-value 5.0e-8`；按金属种类覆写可使用 `--metal-itr "Cu=3.48e-8,Ru=3.29e-8"`。
+
+> 说明：`--metal` 默认为 `auto`（按 `stackup.yaml` 各层原生材料分别赋值，若属 `Cu/Ru/W/Co/Mo` 则自动套用尺寸效应模型）；也可显式传入 `--metal Cu|Ru|W|Co|Mo` 统一覆盖全部导体层。对于全芯片大版图建议配合 `--roi xmin,ymin,xmax,ymax` 裁取热点窗口。
 
 ### 示例 3：大芯片局部 ROI 裁剪与验证
 ```bash
@@ -226,7 +230,7 @@ gdstherm-cli.exe validate \
 | 命令 | 关键参数 | 说明 |
 | :--- | :--- | :--- |
 | `build` | `--gds`, `--stackup`, `--roi`, `--mode`, `--include-dielectric`, `--export` | 三维重建与导出（支持 `stl,glb,step,msh,vtu`） |
-| `thermal` | `--dielectric`, `--metal`, `--ar-mode`, `--itr`, `--itr-value`, `--metal-itr`, `--layer-itr`, `--bottom-bc`, `--top-bc`, `--mesh-density` | 三维稳态温度场 FEM 求解（含界面热阻开关与自定义），输出 `.vtu` 与 `.json` |
+| `thermal` | `--dielectric`, `--metal (auto/Cu/Ru/W/Co/Mo)`, `--ar-mode`, `--itr`, `--itr-value`, `--metal-itr`, `--layer-itr`, `--bottom-bc`, `--top-bc`, `--mesh-density`, `--roi` | 三维稳态温度场 FEM 求解（含界面热阻开关与自定义），输出 `.vtu` 与 `.json` |
 | `validate` | `--gds`, `--stackup`, `--model-dir`, `--report` | 定量几何、水密流形与 2D/3D 电气网表验证 |
 | `parse-pdk` | `--input (.ict/.lef/.tech)`, `--lyp`, `--map`, `--pdk-name`, `--output` | 自动解析外部 PDK 生成标准 `stackup.yaml` |
 
