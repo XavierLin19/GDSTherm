@@ -28,7 +28,7 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.0.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
@@ -58,13 +58,16 @@
 
 ---
 
-### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.0.0`)
+### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.1.0`)
 - **内置电介质材料库（下拉即选）**：支持 `SiO2 (1.38)`、`FSG (1.15)`、`Dense SiCOH / OSG (0.45)`、`Porous SiCOH (0.25)`、`Ultra-Low-k / Porous OSG (0.15)`、`Si3N4 (18.0)` 及自定义热导率；
 - **金属纳米线尺寸效应热导率自动赋值**：内置 **`Cu`、`Ru`、`W`、`Co`、`Mo`** 五种常用互连金属在 `AR = 1` 与 `AR = 2` 下的三参数尺寸效应拟合模型：
   $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
   自动从版图各层几何提取特征线宽 $L$（`nm`）与深宽比 $\text{AR} = H / L$，自动为每层金属走线与通孔赋值，并支持按单层独立切换金属类型；
-- **灵活边界条件**：底面介质（`Zmin`）与顶面介质（`Zmax`）各自独立支持 **热流密度（Neumann，`W/cm²` / `W/m²`）** 或 **定温（Dirichlet，`K` / `°C`）**，侧面默认绝热，内部金属/通孔/介质共形界面严格满足温度与热流连续；
-- **三维 Jet 色卡温度场可视化**：支持完整三维（含半透明介质透视）、仅金属+通孔、以及 **X / Y / Z 实时平面剖切截面**，并同步导出 ParaView 兼容的 `beol_thermal_result.vtu` 与定量热阻/等效热导率报告 `thermal_summary.json`。
+- **金属/电介质界面热阻（ITR）开关与自定义（`v2.1.0` 新增）**：
+  - 支持在热仿真中一键开启/关闭界面热阻，基于共形四面体网格**自动识别全部金属互连层 / 通孔层与电介质的接触面**（金属–通孔接触面保持连续），通过零厚度双节点界面热导单元精确捕捉界面温跃；
+  - 内置 5 组 `Metal/SiO2` 基准预设（`Cu/SiO2 = 3.48e-8`、`Co/SiO2 = 2.58e-8`、`W/SiO2 = 5.11e-8`、`Mo/SiO2 = 6.55e-8`、`Ru/SiO2 = 3.29e-8` $\mathrm{m^2\cdot K/W}$），同时支持**全局统一自定义**与**单层表格双击覆写**，开关切换可直接复用缓存网格；
+- **灵活边界条件**：底面介质（`Zmin`）与顶面介质（`Zmax`）各自独立支持 **热流密度（Neumann，`W/cm²` / `W/m²`）** 或 **定温（Dirichlet，`K` / `°C`）**，侧面默认绝热；
+- **三维 Jet 色卡温度场可视化**：支持完整三维（含半透明介质透视）、仅金属+通孔、以及 **X / Y / Z 实时平面剖切截面**（含跨界面温跃可视化），并同步导出 ParaView 兼容的 `beol_thermal_result.vtu` 与定量热阻/等效热导率/界面温跃报告 `thermal_summary.json`。
 
 ![GDSTherm 三维温度场 FEM 仿真界面与 Jet 云图](assets/gdstherm_thermal_jet.png)
 
