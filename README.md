@@ -28,7 +28,7 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.1%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
@@ -45,7 +45,7 @@
 ## 核心特性
 
 ### 1. 二维版图到仿真级三维 BEOL 几何重建
-- **内置 5 套主流工艺库与命名示例版图**：`SkyWater SKY130 (130nm)`、`FreePDK45 (45nm)`、`IHP SG13G2 (130nm BiCMOS RF)`、`ASAP7 (7nm FinFET)`、`ASAP5 (5nm GAA/EUV)`；
+- **内置 5 套主流工艺库与 README 同款示例版图 (`v2.1.1` 对齐)**：`SkyWater SKY130 (130nm, spm 32 位乘法器)`、`FreePDK45 (45nm, 4 位寄存器加法器)`、`IHP SG13G2 (130nm BiCMOS RF 螺旋电感)`、`ASAP7 (7nm FinFET, 门控时钟 DFF 流水线)`、`ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM 存储阵列)`；
 - **自定义 PDK 接入**：支持直接导入 `stackup.yaml`，或自动解析外部工艺文件（`.ict` / `.lef` / `.tlef` / `.tech` + 可选 `.lyp` / `.map`）；
 - **高保真工艺建模**：支持正交拉伸、工艺感知（梯形倾斜通孔 + 大马士革 `Cu` 核 / `TaN` 阻挡层双壳）、局部高速 ROI 裁剪，以及**自动贴合最高激活金属层高度**的层间介质腔体；
 - **多格式无损导出**：
@@ -58,16 +58,17 @@
 
 ---
 
-### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.1.0`)
-- **内置电介质材料库（下拉即选）**：支持 `SiO2 (1.38)`、`FSG (1.15)`、`Dense SiCOH / OSG (0.45)`、`Porous SiCOH (0.25)`、`Ultra-Low-k / Porous OSG (0.15)`、`Si3N4 (18.0)` 及自定义热导率；
-- **金属纳米线尺寸效应热导率自动赋值**：内置 **`Cu`、`Ru`、`W`、`Co`、`Mo`** 五种常用互连金属在 `AR = 1` 与 `AR = 2` 下的三参数尺寸效应拟合模型：
-  $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
-  自动从版图各层几何提取特征线宽 $L$（`nm`）与深宽比 $\text{AR} = H / L$，自动为每层金属走线与通孔赋值，并支持按单层独立切换金属类型；
+### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.1.1`)
+- **内置电介质材料库（下拉即选）**：支持 `SiO2 (1.38)`、`FSG (1.15)`、`Dense SiCOH / OSG (0.45)`、`Porous SiCOH (0.25)`、`Ultra-Low-k / Porous OSG (0.15)`、`Si3N4 (18.0)` 及自定义热导率；电介质域厚度自动同步贴合实际三维仿真网格 Z 跨度；
+- **PDK 原生逐层金属解析 + 尺寸效应自动赋值 (`v2.1.1` 新增)**：
+  - 默认模式 **`按工艺库各层默认 (PDK Stackup)` (`--metal auto`)** 自动读取各层原生材料（如 `TiN`、`Al`、`AlCu`、`Co`、`W`、`Cu`），对属于 **`Cu`、`Ru`、`W`、`Co`、`Mo`** 的层按 `AR = 1` / `AR = 2` 三参数尺寸效应模型与最新体材料参考热导率（`Cu=402.0`, `Ru=120.8`, `W=179.1`, `Co=99.0`, `Mo=138.0` $\mathrm{W/(m\cdot K)}$）自动赋值：
+    $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
+    并保留 `TiN`/`Al`/`AlCu` 等原生工艺热导率，同时支持**全局金属覆盖**与**单层独立切换**；
 - **金属/电介质界面热阻（ITR）开关与自定义（`v2.1.0` 新增）**：
   - 支持在热仿真中一键开启/关闭界面热阻，基于共形四面体网格**自动识别全部金属互连层 / 通孔层与电介质的接触面**（金属–通孔接触面保持连续），通过零厚度双节点界面热导单元精确捕捉界面温跃；
-  - 内置 5 组 `Metal/SiO2` 基准预设（`Cu/SiO2 = 3.48e-8`、`Co/SiO2 = 2.58e-8`、`W/SiO2 = 5.11e-8`、`Mo/SiO2 = 6.55e-8`、`Ru/SiO2 = 3.29e-8` $\mathrm{m^2\cdot K/W}$），同时支持**全局统一自定义**与**单层表格双击覆写**，开关切换可直接复用缓存网格；
+  - 内置 5 组 `Metal/SiO2` 基准预设（`Cu/SiO2 = 3.48e-8`、`Co/SiO2 = 2.58e-8`、`W/SiO2 = 5.11e-8`、`Mo/SiO2 = 6.55e-8`、`Ru/SiO2 = 3.29e-8` $\mathrm{m^2\cdot K/W}$），同时支持**全局统一自定义**与**单层表格双击覆写**，开关切换可直接复用缓存网格；非内置金属（如 `TiN`/`Al`/`AlCu`）在预设模式下安全默认按 `0`（理想连续）处理且支持自定义覆写；
 - **灵活边界条件**：底面介质（`Zmin`）与顶面介质（`Zmax`）各自独立支持 **热流密度（Neumann，`W/cm²` / `W/m²`）** 或 **定温（Dirichlet，`K` / `°C`）**，侧面默认绝热；
-- **三维 Jet 色卡温度场可视化**：支持完整三维（含半透明介质透视）、仅金属+通孔、以及 **X / Y / Z 实时平面剖切截面**（含跨界面温跃可视化），并同步导出 ParaView 兼容的 `beol_thermal_result.vtu` 与定量热阻/等效热导率/界面温跃报告 `thermal_summary.json`。
+- **大版图智能热点 ROI 引导与三维 Jet 色卡温度场可视化**：未裁剪且多边形数较多（`> 1,200`）的全芯片版图可一键采用中心 `15×15 µm` 热点窗口秒级求解；支持完整三维（含半透明介质透视）、仅金属+通孔、以及 **X / Y / Z 实时平面剖切截面**（含跨界面温跃可视化），并同步导出 ParaView 兼容的 `beol_thermal_result.vtu` 与定量热阻/等效热导率/界面温跃报告 `thermal_summary.json`。
 
 ![GDSTherm 三维温度场 FEM 仿真界面与 Jet 云图](assets/gdstherm_thermal_jet.png)
 

@@ -28,7 +28,7 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20Download%20GDSTherm%20v2.1.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Download%20GDSTherm%20v2.1.1%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
@@ -45,7 +45,7 @@
 ## Key Features
 
 ### 1. Simulation-Grade 3D BEOL Reconstruction from 2D GDSII / OASIS
-- **5 Built-in PDKs & Named Example Layouts**: `SkyWater SKY130 (130nm)`, `FreePDK45 (45nm)`, `IHP SG13G2 (130nm BiCMOS RF)`, `ASAP7 (7nm FinFET)`, and `ASAP5 (5nm GAA/EUV)`;
+- **5 Built-in PDKs & README-Aligned Showcase Demos (`v2.1.1`)**: `SkyWater SKY130 (130nm, 32-bit spm multiplier)`, `FreePDK45 (45nm, 4-bit registered RCA4 adder)`, `IHP SG13G2 (130nm BiCMOS RF octagonal inductor)`, `ASAP7 (7nm FinFET, clock-gated DFF pipeline)`, and `ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM array)`;
 - **Custom PDK Onboarding**: Load standardized `stackup.yaml` files directly, or automatically parse external foundry/open-source process files (`.ict`, `.lef` / `.tlef`, `.tech` + optional `.lyp` / `.map`);
 - **Process-Aware 3D Modeling**: Supports vertical prismatic extrusion, process-aware modeling (tapered via sidewalls + dual-shell Damascene `Cu` core / `TaN` barrier liner), fast pre-flattening spatial ROI windowing, and **auto-fitted inter-metal dielectric (IMD) cavities** snapped to the highest active metal layer;
 - **Multi-Format CAE / CAD Export**:
@@ -58,16 +58,17 @@
 
 ---
 
-### 2. Built-in 3D Steady-State Thermal FEM Solver & Jet 3D Visualization (`v2.1.0`)
-- **Built-in Dielectric / Low-k Material Library**: One-click dropdown selection for `SiO2 (1.38)`, `FSG (1.15)`, `Dense SiCOH / OSG (0.45)`, `Porous SiCOH (0.25)`, `Ultra-Low-k / Porous OSG (0.15)`, `Si3N4 (18.0)`, and `Custom` thermal conductivity;
-- **Size-Dependent Metal Nanowire Thermal Conductivity**: Built-in three-parameter asymptotic models for **`Cu`**, **`Ru`**, **`W`**, **`Co`**, and **`Mo`** across `AR = 1` and `AR = 2`:
-  $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
-  Automatically extracts per-layer characteristic linewidth $L$ (`nm`) and aspect ratio $\text{AR} = H / L$ from the 2D layout, assigns size-dependent $\kappa$ to every metal and via layer, and supports per-layer metal overrides;
+### 2. Built-in 3D Steady-State Thermal FEM Solver & Jet 3D Visualization (`v2.1.1`)
+- **Built-in Dielectric / Low-k Material Library**: One-click dropdown selection for `SiO2 (1.38)`, `FSG (1.15)`, `Dense SiCOH / OSG (0.45)`, `Porous SiCOH (0.25)`, `Ultra-Low-k / Porous OSG (0.15)`, `Si3N4 (18.0)`, and `Custom` thermal conductivity, with simulated dielectric `thickness_nm` automatically synchronized to the actual fitted 3D mesh Z span;
+- **PDK Native Per-Layer Metal Resolution + Size-Dependent Nanowire Models (`v2.1.1`)**:
+  - Defaults to **`PDK Stackup` native per-layer assignment (`--metal auto`)**—automatically preserving native stackup conductivities (`TiN`, `Al`, `AlCu`) while evaluating the three-parameter asymptotic model (with updated bulk reference conductivities `Cu=402.0`, `Ru=120.8`, `W=179.1`, `Co=99.0`, `Mo=138.0` $\mathrm{W/(m\cdot K)}$) for **`Cu`**, **`Ru`**, **`W`**, **`Co`**, and **`Mo`** across `AR = 1` and `AR = 2`:
+    $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
+    Global metal overrides and per-layer dropdown overrides remain one click away;
 - **Metal/Dielectric Interfacial Thermal Resistance (ITR) Toggle & Customization (`v2.1.0`)**:
   - Toggleable Kapitza interface resistance solver that **automatically detects all metal/via–dielectric contact surfaces** directly on conformal tetrahedral meshes (keeping metal–via joints continuous) via zero-thickness double-node interface conductance elements;
-  - Built-in 5-metal `Metal/SiO2` presets (`Cu/SiO2 = 3.48e-8`, `Co/SiO2 = 2.58e-8`, `W/SiO2 = 5.11e-8`, `Mo/SiO2 = 6.55e-8`, `Ru/SiO2 = 3.29e-8` $\mathrm{m^2\cdot K/W}$), plus **uniform custom values** and **per-layer table overrides**, reusing cached meshes across parameter sweeps;
+  - Built-in 5-metal `Metal/SiO2` presets (`Cu/SiO2 = 3.48e-8`, `Co/SiO2 = 2.58e-8`, `W/SiO2 = 5.11e-8`, `Mo/SiO2 = 6.55e-8`, `Ru/SiO2 = 3.29e-8` $\mathrm{m^2\cdot K/W}$), plus **uniform custom values** and **per-layer table overrides**, reusing cached meshes across parameter sweeps (non-preset native metals like `TiN`/`Al`/`AlCu` gracefully default to `0` continuous interfaces in preset mode and accept custom overrides);
 - **Configurable Thermal Boundary Conditions**: Independent **Heat Flux (Neumann, `W/cm²` or `W/m²`)** or **Fixed Temperature (Dirichlet, `K` or `°C`)** on bottom (`Zmin`) and top (`Zmax`) dielectric surfaces; adiabatic lateral sidewalls by default;
-- **Interactive Jet Colormap 3D Thermal View**: Full 3D domain view (with optional translucent dielectric), conductors-only view, and **real-time X / Y / Z cutaway cross-section slicing** (capturing cross-interface temperature jumps), plus ParaView-ready `beol_thermal_result.vtu` and quantitative `thermal_summary.json` (effective $\kappa_{\text{eff},z}$, $R_{\text{th}}$, interface jump stats, per-layer stats, and energy balance residual).
+- **Large-Layout Hotspot ROI Guardrail & Interactive Jet Colormap 3D Thermal View**: Automatically offers a centered `15×15 µm` hotspot ROI window for full-chip layouts exceeding `1,200` polygons; provides full 3D domain view, conductors-only view, and **real-time X / Y / Z cutaway cross-section slicing** (capturing cross-interface temperature jumps), plus ParaView-ready `beol_thermal_result.vtu` and quantitative `thermal_summary.json` (effective $\kappa_{\text{eff},z}$, $R_{\text{th}}$, interface jump stats, per-layer stats, and energy balance residual).
 
 ![GDSTherm 3D Thermal FEM Studio & Jet Temperature Field](assets/gdstherm_thermal_jet.png)
 
