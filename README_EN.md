@@ -28,7 +28,7 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20Download%20GDSTherm%20v2.1.1%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Download%20GDSTherm%20v2.1.2%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
@@ -45,12 +45,12 @@
 ## Key Features
 
 ### 1. Simulation-Grade 3D BEOL Reconstruction from 2D GDSII / OASIS
-- **5 Built-in PDKs & README-Aligned Showcase Demos (`v2.1.1`)**: `SkyWater SKY130 (130nm, 32-bit spm multiplier)`, `FreePDK45 (45nm, 4-bit registered RCA4 adder)`, `IHP SG13G2 (130nm BiCMOS RF octagonal inductor)`, `ASAP7 (7nm FinFET, clock-gated DFF pipeline)`, and `ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM array)`;
+- **5 Built-in PDKs & README-Aligned Showcase Demos (`v2.1.1+`)**: `SkyWater SKY130 (130nm, 32-bit spm multiplier)`, `FreePDK45 (45nm, 4-bit registered RCA4 adder)`, `IHP SG13G2 (130nm BiCMOS RF octagonal inductor)`, `ASAP7 (7nm FinFET, clock-gated DFF pipeline)`, and `ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM array)`;
 - **Custom PDK Onboarding**: Load standardized `stackup.yaml` files directly, or automatically parse external foundry/open-source process files (`.ict`, `.lef` / `.tlef`, `.tech` + optional `.lyp` / `.map`);
 - **Process-Aware 3D Modeling**: Supports vertical prismatic extrusion, process-aware modeling (tapered via sidewalls + dual-shell Damascene `Cu` core / `TaN` barrier liner), fast pre-flattening spatial ROI windowing, and **auto-fitted inter-metal dielectric (IMD) cavities** snapped to the highest active metal layer;
 - **Multi-Format CAE / CAD Export**:
   - **STL**: Strictly 2-manifold watertight meshes (`0` boundary edges, `0` non-manifold edges), ready to import directly into **COMSOL Multiphysics** to form solid objects and unified domains cleanly;
-  - **STEP (B-Rep)**: Analytical OpenCASCADE B-Rep solid assemblies (including Z-stratified hollowed dielectric cavities) for **COMSOL / Ansys HFSS / Q3D**;
+  - **STEP (B-Rep)**: Analytical OpenCASCADE B-Rep solid assemblies via built-in `Gmsh OCC` (zero `OCP` overhead, including Z-stratified hollowed dielectric cavities) for **COMSOL / Ansys HFSS / Q3D**;
   - **GLB (PBR)**, **Gmsh (`.msh`)** conformal tetrahedral meshes, and **VTK (`.vtu`)**;
 - **360° Gimbal-Lock-Free 3D Viewport & Quantitative Verification**: Unrestricted SO(3) rotation, Z-scaling, layer explosion, Z-clipping, per-layer visibility, and built-in checks for volume conservation, manifold watertightness, and 2D-vs-3D electrical netlist equivalence.
 
@@ -58,9 +58,14 @@
 
 ---
 
-### 2. Built-in 3D Steady-State Thermal FEM Solver & Jet 3D Visualization (`v2.1.1`)
+### 2. Built-in 3D Steady-State Thermal FEM Solver, Fast 3D Viewport & Jet Visualization (`v2.1.2`)
+- **P1 Performance & Footprint Upgrades (`v2.1.2`)**:
+  - **Two-Level Coarse-Grid Preconditioned PCG Solver (`PCG-2Level-AMG`)** + inverse-free element cofactor assembly for substantially faster steady-state thermal solves;
+  - **Aspect-Ratio-Guarded Conformal Tetrahedral Meshing** with tall-only Z-slab bisection for leaner meshes (`minSICN > 0.05`, `0` negative Jacobians);
+  - **Vectorized NumPy Scanline 3D Viewport** with `0.5×` drag LOD, delivering ~`7–9×` faster interactive frame updates on `93k`-triangle layouts;
+  - **Built-in Gmsh OCC STEP Backend** (zero `OCP` dependency) + streamlined packaging for drastically smaller portable archives.
 - **Built-in Dielectric / Low-k Material Library**: One-click dropdown selection for `SiO2 (1.38)`, `FSG (1.15)`, `Dense SiCOH / OSG (0.45)`, `Porous SiCOH (0.25)`, `Ultra-Low-k / Porous OSG (0.15)`, `Si3N4 (18.0)`, and `Custom` thermal conductivity, with simulated dielectric `thickness_nm` automatically synchronized to the actual fitted 3D mesh Z span;
-- **PDK Native Per-Layer Metal Resolution + Size-Dependent Nanowire Models (`v2.1.1`)**:
+- **PDK Native Per-Layer Metal Resolution + Size-Dependent Nanowire Models (`v2.1.1+`)**:
   - Defaults to **`PDK Stackup` native per-layer assignment (`--metal auto`)**—automatically preserving native stackup conductivities (`TiN`, `Al`, `AlCu`) while evaluating the three-parameter asymptotic model (with updated bulk reference conductivities `Cu=402.0`, `Ru=120.8`, `W=179.1`, `Co=99.0`, `Mo=138.0` $\mathrm{W/(m\cdot K)}$) for **`Cu`**, **`Ru`**, **`W`**, **`Co`**, and **`Mo`** across `AR = 1` and `AR = 2`:
     $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
     Global metal overrides and per-layer dropdown overrides remain one click away;
@@ -90,6 +95,9 @@
 ---
 
 ## Quick Start (Zero Installation)
+
+> [!IMPORTANT]
+> Download **`GDSTherm-Windows-x64.zip`** or **`GDSTherm-Linux-x64.zip`** directly under **Assets** on the **[Releases Page](https://github.com/XavierLin19/GDSTherm/releases/latest)**. Please ignore GitHub's auto-generated **`Source code (zip)`** and **`Source code (tar.gz)`** rows—this public repository holds documentation only and does not include application executables or proprietary source code.
 
 ### Windows x64
 1. Download **`GDSTherm-Windows-x64.zip`** from the **[Releases Page](https://github.com/XavierLin19/GDSTherm/releases/latest)**;

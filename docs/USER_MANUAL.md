@@ -1,6 +1,6 @@
 # GDSTherm 用户使用手册
 
-> **版本**：`v2.1.1`  
+> **版本**：`v2.1.2`  
 > **适用对象**：集成电路版图工程师、热-电多物理场仿真工程师、封装/互连研究人员及微电子专业学生  
 > **核心功能**：将二维 **GDSII (`.gds`) / OASIS (`.oas`)** 版图一键重建为**水密三维 BEOL（后道互连）几何模型**，并内置**三维稳态温度场有限元（FEM）求解器**（含 PDK 原生金属解析、金属纳米线尺寸效应热导率拟合模型、金属/电介质界面热阻 ITR 建模、Low-k 电介质库与 **Jet 色卡**三维温度场可视化）。
 
@@ -51,6 +51,8 @@ flowchart LR
 ---
 
 ## 2. 下载与免安装启动（Windows / Linux）
+
+> **下载提示**：请在 **[GDSTherm Releases 页面](https://github.com/XavierLin19/GDSTherm/releases/latest)** 的 `Assets` 列表中直接下载 **`GDSTherm-Windows-x64.zip`**（Windows）或 **`GDSTherm-Linux-x64.zip`**（Linux）。页面底部的 `Source code (zip)` / `Source code (tar.gz)` 为 GitHub 对所有发布标签自动生成的空源码归档，**不包含可执行软件，请勿下载**。
 
 ### Windows 64 位免安装版（推荐）
 
