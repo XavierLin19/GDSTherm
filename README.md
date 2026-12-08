@@ -28,7 +28,7 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.1%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.2%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
@@ -45,12 +45,12 @@
 ## 核心特性
 
 ### 1. 二维版图到仿真级三维 BEOL 几何重建
-- **内置 5 套主流工艺库与 README 同款示例版图 (`v2.1.1` 对齐)**：`SkyWater SKY130 (130nm, spm 32 位乘法器)`、`FreePDK45 (45nm, 4 位寄存器加法器)`、`IHP SG13G2 (130nm BiCMOS RF 螺旋电感)`、`ASAP7 (7nm FinFET, 门控时钟 DFF 流水线)`、`ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM 存储阵列)`；
+- **内置 5 套主流工艺库与 README 同款示例版图 (`v2.1.1+` 对齐)**：`SkyWater SKY130 (130nm, spm 32 位乘法器)`、`FreePDK45 (45nm, 4 位寄存器加法器)`、`IHP SG13G2 (130nm BiCMOS RF 螺旋电感)`、`ASAP7 (7nm FinFET, 门控时钟 DFF 流水线)`、`ASAP5 (5nm GAA/EUV, 4×4 6T-SRAM 存储阵列)`；
 - **自定义 PDK 接入**：支持直接导入 `stackup.yaml`，或自动解析外部工艺文件（`.ict` / `.lef` / `.tlef` / `.tech` + 可选 `.lyp` / `.map`）；
 - **高保真工艺建模**：支持正交拉伸、工艺感知（梯形倾斜通孔 + 大马士革 `Cu` 核 / `TaN` 阻挡层双壳）、局部高速 ROI 裁剪，以及**自动贴合最高激活金属层高度**的层间介质腔体；
 - **多格式无损导出**：
   - **STL**：严格 2-流形水密网格（0 开放边、0 非流形边），可直接导入 **COMSOL Multiphysics** 形成完整实体对象与联合体求解域；
-  - **STEP (B-Rep)**：精确解析实体装配体（含分层挖空介质腔体），适配 **COMSOL / Ansys HFSS / Q3D**；
+  - **STEP (B-Rep)**：基于内置 `Gmsh OCC` 引擎的精确解析实体装配体（零冗余 `OCP` 体积，含分层挖空介质腔体），适配 **COMSOL / Ansys HFSS / Q3D**；
   - **GLB (PBR)**、**Gmsh (`.msh`)** 与 **VTK (`.vtu`)**；
 - **360° 无死角三维交互视口**：无万向锁自由旋转、Z 轴缩放/爆炸/剖切与逐层显隐，并内置定量体积守恒、水密流形与 2D/3D 电气网表等价性验证。
 
@@ -58,9 +58,14 @@
 
 ---
 
-### 2. 内置三维稳态温度场 FEM 求解器与 Jet 3D 热云图 (`v2.1.1`)
+### 2. 内置三维稳态温度场 FEM 求解器、高速三维视口与 Jet 热云图 (`v2.1.2`)
+- **P1 全链路性能与轻量化升级 (`v2.1.2` 新增)**：
+  - **两级粗网格预处理 PCG 热求解器 (`PCG-2Level-AMG`)** + 矩阵无逆装配，大幅缩短热仿真求解耗时；
+  - **深宽比自适应共形四面体网格**与定向 Z 轴剖分，在保持 `minSICN > 0.05` 与零负雅可比的同时精简网格规模；
+  - **矢量化 NumPy 三维扫描线渲染管线**与拖拽 `0.5×` LOD 加速，`93k` 三角面版图交互帧响应提速约 `7–9×`；
+  - **内置 Gmsh OCC STEP 引擎（移除冗余 `OCP` 依赖）** 与深度裁剪打包，大幅缩减免安装压缩包体积。
 - **内置电介质材料库（下拉即选）**：支持 `SiO2 (1.38)`、`FSG (1.15)`、`Dense SiCOH / OSG (0.45)`、`Porous SiCOH (0.25)`、`Ultra-Low-k / Porous OSG (0.15)`、`Si3N4 (18.0)` 及自定义热导率；电介质域厚度自动同步贴合实际三维仿真网格 Z 跨度；
-- **PDK 原生逐层金属解析 + 尺寸效应自动赋值 (`v2.1.1` 新增)**：
+- **PDK 原生逐层金属解析 + 尺寸效应自动赋值 (`v2.1.1` 起默认启用)**：
   - 默认模式 **`按工艺库各层默认 (PDK Stackup)` (`--metal auto`)** 自动读取各层原生材料（如 `TiN`、`Al`、`AlCu`、`Co`、`W`、`Cu`），对属于 **`Cu`、`Ru`、`W`、`Co`、`Mo`** 的层按 `AR = 1` / `AR = 2` 三参数尺寸效应模型与最新体材料参考热导率（`Cu=402.0`, `Ru=120.8`, `W=179.1`, `Co=99.0`, `Mo=138.0` $\mathrm{W/(m\cdot K)}$）自动赋值：
     $$\kappa_{\text{tot}}(L) = \kappa_\infty - \frac{A}{L + L_0}$$
     并保留 `TiN`/`Al`/`AlCu` 等原生工艺热导率，同时支持**全局金属覆盖**与**单层独立切换**；
@@ -90,6 +95,9 @@
 ---
 
 ## 快速开始（免安装）
+
+> [!IMPORTANT]
+> 请在 **[Releases 页面](https://github.com/XavierLin19/GDSTherm/releases/latest)** 的 `Assets` 列表中直接下载 **`GDSTherm-Windows-x64.zip`** 或 **`GDSTherm-Linux-x64.zip`**。页面下方的 **`Source code (zip)`** 与 **`Source code (tar.gz)`** 为 GitHub 平台对所有发布版本自动生成的仓库归档（本公开仓库仅含文档、不含可执行程序与源代码），**请勿下载使用**。
 
 ### Windows 64 位
 1. 在 **[Releases 页面](https://github.com/XavierLin19/GDSTherm/releases/latest)** 下载 **`GDSTherm-Windows-x64.zip`**；
