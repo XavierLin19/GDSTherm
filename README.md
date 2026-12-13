@@ -28,11 +28,15 @@
 
 <p>
   <a href="https://github.com/XavierLin19/GDSTherm/releases/latest">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v2.1.2%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
+    <img src="https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD%20GDSTherm%20v3.0%20(Windows%20.exe%20%2F%20Linux)-DC2626?style=for-the-badge" alt="Download GDSTherm" />
   </a>
 </p>
 
 </div>
+
+## GDSTherm 3.0
+
+新版默认打开七步桌面工作台：左侧设参数，顶部执行，底部查看真实进度。完整解压后直接启动 **GDSTherm.exe**（Windows）或 **GDSTherm**（Linux），无需 CMD 启动器。参见 [3.0 发布说明](docs/RELEASE_NOTES_v3.0.md) 和 [第三方组件声明](docs/THIRD_PARTY_NOTICES.md)。
 
 ---
 
